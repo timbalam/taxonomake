@@ -6,7 +6,8 @@ import polars as pl
 import taxonomake.modules.scripts
 import taxonomake.modules
 from taxonomake.modules.scripts.simulate_art import (
-    _make_absolute
+    _make_absolute,
+    read_genomes_list
 )
 
 def get_script(*path):
@@ -117,3 +118,13 @@ def read_samples(path):
         )
         .to_dict(as_series = False)
     )
+
+def ncbi_names_from_genomes_list(file):
+    df = (
+        read_genomes_list(file)
+        .with_columns(
+        download = pl.lit("ncbi_dataset_") + pl.col("otu").cast(pl.String())
+          + pl.lit("/ncbi_dataset/data/")
+        )
+    )
+    return { "path": df["path"].to_list(), "download": df["download"].to_list() }
