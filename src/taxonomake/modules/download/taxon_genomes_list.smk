@@ -18,7 +18,6 @@ use rule download_genomes from common_genomes_list as download_taxon_genomes wit
         type = "taxon",
         type_plural = "taxons"
 
-
 rule taxons_to_download:
     input:
         genomes_list=config_taxon_genomes_list(config)
