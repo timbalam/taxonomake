@@ -11,12 +11,31 @@ pathvars:
     type = "taxon",
     type_plural = "taxons"
 
-use rule download_genomes from common_genomes_list as download_taxon_genomes with:
+rule download_taxon_genomes:
+    input:
+        ncbi_ids="ncbi/genome_<type_plural>.txt",
+        ncbi_names="ncbi/<type>_genome_ncbi_names.tsv"
+    output:
+        done=touch("<type>_genomes-download.done")
+    log:
+        "logs/<type>_genomes-download.log"
+    localrule: True
     params:
         download_opts = "genome taxon --assembly-level complete"
-    pathvars:
-        type = "taxon",
-        type_plural = "taxons"
+    shell:
+        "if test -s {input.ncbi_ids}; then " \
+        f"pixi run --manifest-path {MANIFEST_PATH} -e datasets " \
+        "datasets download {params.download_opts} --inputfile {input.ncbi_ids} && " \
+        "{{ rm -r ncbi_dataset README.md md5sum.txt; unzip ncbi_dataset.zip; }} && " \
+        "{{ " \
+        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " \
+        "parallel --col-sep '\\t' dirname {{2}} :::: {input.ncbi_names} | "
+        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " \
+        "parallel mkdir -p;  " \
+        "}} && " \
+        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " \
+        "parallel --col-sep '\\t' mv {{1}}/*.fna {{2}} :::: {input.ncbi_names}; " \
+        "fi &> {log}"
 
 rule taxons_to_download:
     input:

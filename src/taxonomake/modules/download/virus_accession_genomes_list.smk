@@ -12,7 +12,10 @@ pathvars:
 
 genomes_list = read_genomes_list(config_virus_accession_genomes_list(config))
 
-rule download_virus_accession_genomes:
+module common_genomes_list:
+    snakefile: "common_genomes_list.smk"
+    
+use rule download_genomes from common_genomes_list as download_virus_accession_genomes with:
     input:
         download = [f"per_otu/{otu}" for otu in genomes_list["otu"]]
     output:
@@ -20,35 +23,11 @@ rule download_virus_accession_genomes:
         done = touch("<type>_genomes-download.done")
     log:
         "logs/<type>_genomes-download.log"
-    shell:
-        "{{ " 
-        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
-        "parallel --col-sep '\\t' dirname {{}} ::: {output.path} | "
-        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
-        "parallel mkdir -p {{}} '||' true;  " 
-        "}} && " 
-        f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
-        "parallel --col-sep '\\t' cp {{1}}/ncbi_dataset/data/*.fna {{2}} ::: {input.download} :::+ {output.path} &> {log}"
+    pathvars:
+        ncbi_data_path = "ncbi_dataset/data"
 
-rule extract_a_virus_accession_genome:
-    input:
-        zip = "ncbi_dataset_{otu}.zip"
-    output:
-        directory("per_otu/{otu}")
-    log:
-        "logs/<type>_genomes_{otu}-extract.log"
-    shell:
-        "rm -r {output[0]}/{{ncbi_dataset,README.md,md5sum.txt}} || true; "
-        "unzip {input.zip} -d {output[0]} &> {log}"
+use rule extract_a_genome from common_genomes_list
 
-rule download_a_virus_accession_genome:
-    output:
-        "ncbi_dataset_{otu}.zip"
-    log:
-        "logs/<type>_genomes_{otu}-download.log"
-    localrule: True
+use rule download_a_genome from common_genomes_list as download_a_virus_accession_genome with:
     params:
         download_opts = "virus genome accession "
-    shell:
-        f"pixi run --manifest-path {MANIFEST_PATH} -e datasets "
-        "datasets download {params.download_opts} --filename {output[0]} {wildcards.otu} &> {log}"
