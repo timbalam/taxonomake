@@ -17,7 +17,7 @@ module common_genomes_list:
 
 use rule download_genomes from common_genomes_list as download_virus_accession_genomes with:
     input:
-        download = [f"per_otu/{otu}" for otu in genomes_list["otu"]]
+        download = [f"<type>_per_otu/{otu}" for otu in genomes_list["otu"]]
     output:
         path = genomes_list["path"].to_list(),
         done = touch("<type>_genomes-download.done")
@@ -26,7 +26,7 @@ use rule download_genomes from common_genomes_list as download_virus_accession_g
     log:
         "logs/<type>_genomes-download.log"
 
-use rule extract_a_genome from common_genomes_list
+use rule extract_a_genome from common_genomes_list as extract_a_virus_accession_genome
 
 use rule download_a_genome from common_genomes_list as download_a_virus_accession_genome with:
     params:

@@ -17,9 +17,9 @@ rule download_genomes:
 
 rule extract_a_genome:
     input:
-        zip = "ncbi_dataset_{otu}.zip"
+        zip = "<type>_ncbi_dataset_{otu}.zip"
     output:
-        directory("per_otu/{otu}")
+        directory("<type>_per_otu/{otu}")
     wildcard_constraints:
         otu="[^/]+"
     log:
@@ -30,7 +30,7 @@ rule extract_a_genome:
 
 rule download_a_genome:
     output:
-        "ncbi_dataset_{otu}.zip"
+        "<type>_ncbi_dataset_{otu}.zip"
     log:
         "logs/<type>_genomes_{otu}-download.log"
     localrule: True
