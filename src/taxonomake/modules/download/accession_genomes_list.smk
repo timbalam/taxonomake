@@ -22,8 +22,12 @@ use rule download_genomes from common_genomes_list as download_accession_genomes
     output:
         path = genomes_list["path"].to_list(),
         done = touch("<type>_genomes-download.done")
-    pathvars:
-        path_to_fna = "ncbi_dataset/data/{{1}}"
+    params:
+        fna = lambda wildcards, input: [
+            f"{dir}/ncbi_dataset/data/{otu}/*.fna"
+            for dir, otu
+            in zip(input.download, genomes_list["otu"])
+            ]
     log:
         "logs/<type>_genomes-download.log"
 

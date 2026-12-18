@@ -14,17 +14,17 @@ genomes_list = read_genomes_list(config_virus_accession_genomes_list(config))
 
 module common_genomes_list:
     snakefile: "common_genomes_list.smk"
-    
+
 use rule download_genomes from common_genomes_list as download_virus_accession_genomes with:
     input:
         download = [f"per_otu/{otu}" for otu in genomes_list["otu"]]
     output:
         path = genomes_list["path"].to_list(),
         done = touch("<type>_genomes-download.done")
+    params:
+        fna = lambda wildcards, input: [f"{dir}/ncbi_dataset/data/*.fna" for dir in input.download]
     log:
         "logs/<type>_genomes-download.log"
-    pathvars:
-        ncbi_data_path = "ncbi_dataset/data"
 
 use rule extract_a_genome from common_genomes_list
 

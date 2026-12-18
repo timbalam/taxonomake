@@ -3,21 +3,25 @@ from taxonomake.modules.common import MANIFEST_PATH
 rule download_genomes:
     log:
         "logs/<type>_genomes-download.log"
+    localrule: True
     shell:
         "{{ " 
         f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
         "parallel --col-sep '\\t' dirname {{}} ::: {output.path} | "
+        "uniq | "
         f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
         "parallel mkdir -p {{}} '||' true;  " 
         "}} && " 
         f"pixi run --manifest-path {MANIFEST_PATH} -e parallel " 
-        "parallel --col-sep '\\t' cp {{1}}/<ncbi_data_path>/*.fna {{2}} ::: {input.download} :::+ {output.path} &> {log}"
+        "parallel --col-sep '\\t' cp {{1}} {{2}} ::: {params.fna} :::+ {output.path} &> {log}"
 
 rule extract_a_genome:
     input:
         zip = "ncbi_dataset_{otu}.zip"
     output:
         directory("per_otu/{otu}")
+    wildcard_constraints:
+        otu="[^/]+"
     log:
         "logs/<type>_genomes_{otu}-extract.log"
     shell:
