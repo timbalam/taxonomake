@@ -3,8 +3,8 @@ taxonomy: "taxonomy_mixed_accessions.tsv"
 
 # genomes_*accessions_download.tsv has unnamed columns path_to_fna/accession
 genomes_list:
-  virus_accession: "genomes_mixed_virus_accessions_download.tsv"
-  accession: "genomes_mixed_accessions_download.tsv"
+  virus_accession: "genomes_virus_accessions_download.tsv"
+  accession: "genomes_accessions_download.tsv"
 
 samples:
   names: ["small"]

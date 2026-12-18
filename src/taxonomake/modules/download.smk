@@ -1,9 +1,14 @@
 from taxonomake.modules.common import (
     config_classify_data,
     config_has_accession_genomes_list,
+    config_accession_genomes_list,
     config_has_taxon_genomes_list,
     config_has_virus_accession_genomes_list,
+    config_virus_accession_genomes_list,
     config_has_classify_data
+)
+from taxonomake.modules.scripts.simulate_art import (
+    read_genomes_list
 )
 
 download = []
@@ -14,6 +19,8 @@ if config_has_accession_genomes_list(config):
 
     use rule * from accession_genomes_list
 
+    genomes_list = read_genomes_list(config_accession_genomes_list(config))
+    download.append(genomes_list["path"].to_list())
     download.append("accession_genomes-download.done")
 
 if config_has_taxon_genomes_list(config):
@@ -32,6 +39,8 @@ if config_has_virus_accession_genomes_list(config):
 
     use rule * from virus_accession_genomes_list
 
+    genomes_list = read_genomes_list(config_virus_accession_genomes_list(config))
+    download.append(genomes_list["path"].to_list())
     download.append("virus_accession_genomes-download.done")
 
 if config_has_classify_data(config):

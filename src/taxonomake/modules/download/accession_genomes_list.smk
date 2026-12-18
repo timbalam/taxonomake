@@ -31,7 +31,7 @@ use rule download_genomes from common_genomes_list as download_accession_genomes
     log:
         "logs/<type>_genomes-download.log"
 
-use rule extract_a_genome from common_genomes_list as extract_a_accession_genome
+use rule extract_a_genome from common_genomes_list as extract_an_accession_genome
 
 use rule download_a_genome from common_genomes_list as download_an_accession_genome with:
     params:

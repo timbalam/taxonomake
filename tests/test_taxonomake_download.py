@@ -53,10 +53,10 @@ def end_to_end_virus_accessions():
 def end_to_end_mixed_accessions():
     """Remove genomes downloaded by community_mixed_accession_download.yaml"""
     files_to_remove = [
-        f"{path_to_data}/tmp/mixed/genomes/GCA_000309865.1_genomic.fna",
-        f"{path_to_data}/tmp/mixed/genomes/GCA_002067065.1_genomic.fna",
-        f"{path_to_data}/tmp/mixed/viruses/NC_000935.1_genomic.fna",
-        f"{path_to_data}/tmp/mixed/viruses/NC_001420.2_genomic.fna"
+        f"{path_to_data}/tmp/genomes/GCA_000309865.1_genomic.fna",
+        f"{path_to_data}/tmp/genomes/GCA_002067065.1_genomic.fna",
+        f"{path_to_data}/tmp/viruses/NC_000935.1_genomic.fna",
+        f"{path_to_data}/tmp/viruses/NC_001420.2_genomic.fna"
     ]
     
     cleanup(files_to_remove)
@@ -93,7 +93,7 @@ def test_taxonomake_mixed_accession_download(end_to_end_mixed_accessions):
     """Test downloading prokaryote and virus genomes by accession ids"""
     cmd = f"taxonomake --download {path_to_data}/community_mixed_accession_download.yaml"
     extern.run(cmd)
-    assert os.path.isfile(f"{path_to_data}/tmp/mixed/viruses/NC_000935.1_genomic.fna")
-    assert os.path.isfile(f"{path_to_data}/tmp/mixed/viruses/NC_001420.2_genomic.fna")
-    assert os.path.isfile(f"{path_to_data}/tmp/mixed/genomes/GCA_000309865.1_genomic.fna")
-    assert os.path.isfile(f"{path_to_data}/tmp/mixed/genomes/GCA_002067065.1_genomic.fna")
+    assert os.path.isfile(f"{path_to_data}/tmp/viruses/NC_000935.1_genomic.fna")
+    assert os.path.isfile(f"{path_to_data}/tmp/viruses/NC_001420.2_genomic.fna")
+    assert os.path.isfile(f"{path_to_data}/tmp/genomes/GCA_000309865.1_genomic.fna")
+    assert os.path.isfile(f"{path_to_data}/tmp/genomes/GCA_002067065.1_genomic.fna")
